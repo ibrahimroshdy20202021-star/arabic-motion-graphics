@@ -22,12 +22,6 @@ jobs:
           mkdir -p "$S" "$W/skills"
 
           clone() { rm -rf "$S/$2"; git clone --quiet --depth 1 "https://github.com/$1.git" "$S/$2"; }
-          clone iart-ai/motion-skills iart
-          clone motalim-ai/motion-starter-kit starter
-          clone rakaga66/hojas-studio hojas
-          clone Serennity007/awesome-video-creation awesome
-          clone ahmdd4vd/MotionCraft craft
-
           copydir() {
             local src="$1" dest="$2"; shift 2
             [ -d "$src" ] || { echo "MISSING SOURCE DIR: $src"; exit 1; }
@@ -40,28 +34,56 @@ jobs:
             copydir "$src" "$W/skills/$name"
             [ -f "$W/skills/$name/SKILL.md" ] || { echo "NO SKILL.md in $name"; exit 1; }
           }
+          lic() { # license-file dest-dir
+            cp -a "$1" "$2/LICENSE"
+          }
 
-          LIC_IART="$S/iart/LICENSE"
+          clone iart-ai/motion-skills iart
+          clone motalim-ai/motion-starter-kit starter
+          clone rakaga66/hojas-studio hojas
+          clone Serennity007/awesome-video-creation awesome
+          clone ahmdd4vd/MotionCraft craft
+
+          # ---------- 1) iart-ai/motion-skills: the 10 core skills ----------
           for n in animated-infographic animation-principles chart-animation explainer-video \
                    javascript-animation lower-thirds motion-art-direction remotion-video \
                    repo-launch-video talking-head-b-roll; do
             sk "$S/iart/skills/$n" "$n"
-            cp -a "$LIC_IART" "$W/skills/$n/LICENSE"
+            lic "$S/iart/LICENSE" "$W/skills/$n"
           done
 
+          # ---------- 2) iart packs: 19 pack repos ----------
+          PACKS="tiktok-video-skills text-message-video-skills youtube-video-skills ecommerce-video-skills ad-video-skills data-animation-skills explainer-video-skills map-animation-skills web-animation-skills motion-design-skills kinetic-typography-skills freelance-motion-skills webgl-animation-skills manim-skills generative-illustration-skills javascript-animation-skills lower-thirds-skills b-roll-skills talking-head-skills"
+          for p in $PACKS; do
+            clone "iart-ai/$p" "pack-$p"
+            if grep -qi "MIT License" "$S/pack-$p/LICENSE"; then
+              dest="$W/skills/$p"
+            else
+              echo "NON-MIT LICENSE in $p -> skills/_noncommercial/"
+              dest="$W/skills/_noncommercial/$p"
+            fi
+            rm -rf "$dest"
+            copydir "$S/pack-$p/skills" "$dest"
+            lic "$S/pack-$p/LICENSE" "$dest"
+            cp -a "$S/pack-$p/README.md" "$dest/README.md"
+            if [ -f "$S/pack-$p/showcase.html" ]; then cp -a "$S/pack-$p/showcase.html" "$dest/showcase.html"; fi
+          done
+
+          # ---------- 3) motalim-ai/motion-starter-kit ----------
           sk "$S/starter/.agents/skills/logo-animation" logo-animation
           sk "$S/starter/.agents/skills/motion-from-reference" motion-from-reference
-          cp -a "$S/starter/LICENSE" "$W/skills/logo-animation/LICENSE"
-          cp -a "$S/starter/LICENSE" "$W/skills/motion-from-reference/LICENSE"
+          lic "$S/starter/LICENSE" "$W/skills/logo-animation"
+          lic "$S/starter/LICENSE" "$W/skills/motion-from-reference"
           copydir "$S/starter/styles" "$W/skills/motion-from-reference/styles"
           copydir "$S/starter/logo" "$W/skills/logo-animation/logo"
           mkdir -p "$W/skills/logo-animation/gallery"
           copydir "$S/starter/gallery/logo" "$W/skills/logo-animation/gallery/logo"
           cp -a "$S/starter/PROMPT.md" "$W/skills/motion-from-reference/PROMPT.md"
 
+          # ---------- 4) rakaga66/hojas-studio ----------
           H="$W/skills/hojas-studio"
           rm -rf "$H"; mkdir -p "$H"
-          cp -a "$S/hojas/LICENSE" "$H/LICENSE"
+          lic "$S/hojas/LICENSE" "$H"
           for f in SKILL.md AGENT.md README.md README.ar.md CHANGELOG.md VERSION THIRD_PARTY.md \
                    GUIDE.html hs.py app.js i18n.js ext.js hub.html hub-icon.png looks.json \
                    install.sh install.bat; do
@@ -72,44 +94,59 @@ jobs:
           done
           copydir "$S/hojas/docs" "$H/docs" --exclude='*.mp4' --exclude='*.gif'
 
+          # ---------- 5) Serennity007/awesome-video-creation ----------
           rm -rf "$W/skills/awesome-video-creation"
           copydir "$S/awesome/skills" "$W/skills/awesome-video-creation"
-          cp -a "$S/awesome/LICENSE" "$W/skills/awesome-video-creation/LICENSE"
+          lic "$S/awesome/LICENSE" "$W/skills/awesome-video-creation"
           cp -a "$S/awesome/README.ar.md" "$W/skills/awesome-video-creation/README.ar.md" || true
 
+          # ---------- 6) ahmdd4vd/MotionCraft ----------
           sk "$S/craft/skills/motioncraft" motioncraft
-          cp -a "$S/craft/LICENSE" "$W/skills/motioncraft/LICENSE"
+          lic "$S/craft/LICENSE" "$W/skills/motioncraft"
 
-          cat > "$W/skills/SOURCES.md" <<'EOF'
-          # مصادر المكتبة والتراخيص
+          # ---------- sources + licenses ----------
+          {
+            echo "# مصادر المكتبة والتراخيص"
+            echo
+            echo "اتجمعت المكتبة دي من ريبوهات عامة + قالبنا. كل ملف منقول زي ما هو من غير أي تعديل في نصه، وملف الترخيص الأصلي جوه مجلد كل سكيل أو باك."
+            echo
+            echo "## المصادر الأساسية"
+            echo
+            echo "| المجلدات في skills/ | المصدر | الكوميت | الترخيص |"
+            echo "|---|---|---|---|"
+            for row in "iart-ai/motion-skills|iart|المهارات العشرة الأساسية (animated-infographic … talking-head-b-roll)|MIT — Copyright (c) 2026 iart.ai" \
+                       "motalim-ai/motion-starter-kit|starter|logo-animation · motion-from-reference|MIT — Copyright (c) 2026 Motalim (motalim-ai)" \
+                       "rakaga66/hojas-studio|hojas|hojas-studio|PolyForm Noncommercial 1.0.0 — Copyright (c) 2026 Hojas (Rakan Alzahrani)" \
+                       "Serennity007/awesome-video-creation|awesome|awesome-video-creation|MIT — Copyright (c) 2024 Liang Zhengtao" \
+                       "ahmdd4vd/MotionCraft|craft|motioncraft|MIT — Copyright (c) 2026 Ahmad David (ahmdd4vd)"; do
+              repo="${row%%|*}"; rest="${row#*|}"
+              dir="${rest%%|*}"; rest="${rest#*|}"
+              label="${rest%%|*}"; licname="${rest#*|}"
+              echo "| $label | https://github.com/$repo | $(git -C "$S/$dir" rev-parse --short=8 HEAD) | $licname |"
+            done
+            echo
+            echo "## باكات iArt (١٩ باك، ٥٧ مهارة)"
+            echo
+            echo "كل باك في مجلد باسمه تحت skills/، جواه مهاراته وملف الترخيص وREADME الأصلي."
+            echo
+            echo "| الباك | عدد المهارات | المصدر | الكوميت | الترخيص |"
+            echo "|---|---|---|---|---|"
+            for p in $PACKS; do
+              echo "| $p | $(find "$S/pack-$p/skills" -maxdepth 2 -name SKILL.md | wc -l) | https://github.com/iart-ai/$p | $(git -C "$S/pack-$p" rev-parse --short=8 HEAD) | MIT |"
+            done
+            echo
+            echo "## تنبيه ترخيص مهم"
+            echo
+            echo "**hojas-studio** مرخّص PolyForm Noncommercial 1.0.0: غير تجاري (دراسة، تجربة، مشاريع شخصية). تشغيله في شغل مدفوع أو محتوى بيبيع كورسات مش مسموح بالترخيص ده. باقي السكيلز والباكات MIT: مسموح تجاري بشرط الاحتفاظ بملف الترخيص وإشعار حقوق النشر، وده معمول في كل مجلد."
+            echo
+            echo "ملف \`hojas-studio/LICENSES/\` فيه تراخيص المكتبات اللي المحرّك بيستخدمها، و\`THIRD_PARTY.md\` فيه تفاصيلها."
+            echo
+            echo "## تعليمات داخل الملفات — تحتاج مراجعة"
+            echo
+            echo "مفيش أي تعليمة في الملفات المنقولة بتطلب إخفاء نشاط أو إخفاء بيانات مستخدم، ولا صلاحيات أو موافقات إضافية. التعليمات اللي بتقول للـ AI «متسألش واستخدم افتراضات» مسجلة في README الجذر تحت نفس العنوان، ومنعتمدهاش كقاعدة شغل عندنا."
+          } > "$W/skills/SOURCES.md"
 
-          اتجمعت المكتبة دي من خمس ريبوهات عامة + قالبنا. الملفات منقولة زي ما هي من غير أي تعديل في نصها، وملف الترخيص الأصلي موجود جوه مجلد كل سكيل.
-
-          | السكيل | المصدر | الكوميت | الترخيص |
-          |---|---|---|---|
-          | animated-infographic | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | animation-principles | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | chart-animation | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | explainer-video | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | javascript-animation | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | lower-thirds | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | motion-art-direction | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | remotion-video | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | repo-launch-video | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | talking-head-b-roll | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
-          | logo-animation | https://github.com/motalim-ai/motion-starter-kit | 4f71f89e | MIT — Copyright (c) 2026 Motalim (motalim-ai) |
-          | motion-from-reference | https://github.com/motalim-ai/motion-starter-kit | 4f71f89e | MIT — Copyright (c) 2026 Motalim (motalim-ai) |
-          | hojas-studio | https://github.com/rakaga66/hojas-studio | e2d7ab31 | PolyForm Noncommercial 1.0.0 — Copyright (c) 2026 Hojas (Rakan Alzahrani) |
-          | awesome-video-creation | https://github.com/Serennity007/awesome-video-creation | d0e127a8 | MIT — Copyright (c) 2024 Liang Zhengtao |
-          | motioncraft | https://github.com/ahmdd4vd/MotionCraft | 8f487154 | MIT — Copyright (c) 2026 Ahmad David (ahmdd4vd) |
-
-          ## تنبيه ترخيص مهم
-
-          **hojas-studio** مرخّص PolyForm Noncommercial 1.0.0: الاستخدام المسموح غير تجاري (دراسة، تجربة، مشاريع شخصية). تشغيله في شغل مدفوع أو محتوى بيبيع كورسات مش مسموح بالترخيص ده. باقي السكيلز MIT: مسموح تجاري بشرط الاحتفاظ بإشعار حقوق النشر وملف الترخيص.
-
-          ملف `hojas-studio/LICENSES/` فيه تراخيص المكتبات اللي المحرّك بيستخدمها، و`THIRD_PARTY.md` فيه تفاصيلها.
-          EOF
-
+          # ---------- root README ----------
           if [ -f "$W/README.md" ] && [ ! -f "$W/README-template.md" ]; then cp "$W/README.md" "$W/README-template.md"; fi
           cat > "$W/README.md" <<'MGREADME'
           # مكتبة الموشن جرافيك — أفق البيان / حدث بالفعل
@@ -117,15 +154,17 @@ jobs:
           الريبو ده فيه حاجتين:
 
           1. **القالب العربي العمودي** اللي بنشتغل بيه: `SKILL.md` في الجذر، والمشروع في `template/`، والسكربتات في `scripts/`. شرحه الكامل في [README-template.md](README-template.md).
-          2. **مكتبة `skills/`**: 15 سكيل موشن جرافيك مجمّعة من خمسة ريبوهات عامة، كل سكيل في مجلد باسمه وفيه `SKILL.md` وملفاته المساعدة (برومبتات، أمثلة، كود، ستايلات). نصوص السكيلز منقولة زي ما هي من غير تعديل، وملف الترخيص الأصلي جوه كل مجلد.
+          2. **مكتبة `skills/`**: **٧٢ مهارة موشن جرافيك** مجمّعة من ريبوهات عامة، كل مهارة في مجلد باسمها وفيه `SKILL.md` وملفاتها المساعدة (برومبتات، أمثلة، كود، ستايلات)، وملف الترخيص الأصلي جوه كل مجلد. النصوص منقولة زي ما هي من غير تعديل.
+
+          **تقسيمة المكتبة:** ١٥ مهارة أساسية في `skills/` مباشرة + ٥٧ مهارة جوه ١٩ باك من iArt في `skills/<اسم-الباك>/`.
 
           ## إزاي نستخدم المكتبة
 
-          - ابدأ من `SKILL.md` جوه مجلد السكيل، والملفات اللي بيشير ليها في `references/` أو `scripts/` أو `styles/` جوه نفس المجلد.
+          - ابدأ من `SKILL.md` جوه مجلد المهارة، والملفات اللي بيشير ليها في `references/` أو `scripts/` أو `styles/` جوه نفس المجلد.
           - المسارات اللي مكتوبة جوه نص السكيل الأصلي بتتكلم عن **مجلد السكيل نفسه**، مش عن جذر الريبو (نقلنا المكتبات جوه مجلدات السكيلز).
-          - السكيلز مكتوبة بالإنجليزي (ما عدا logo-animation و motion-from-reference و hojas-studio) — الشغل والملاحظات بتاعتنا بالعربي زي ما هي.
+          - معظم السكيلز مكتوبة بالإنجليزي (ما عدا logo-animation و motion-from-reference و hojas-studio) — الشغل والملاحظات بتاعتنا بالعربي زي ما هي.
 
-          ## المهارات — كل سكيل بيعمل إيه وإمتى نستخدمه
+          ## المهارات الأساسية — كل سكيل بيعمل إيه وإمتى نستخدمه
 
           النجمة ★ على الأقرب لشغلنا.
 
@@ -147,14 +186,41 @@ jobs:
           | 14 | `awesome-video-creation` | بلاي بوك مكتوب في ١٥ دليل: استراتيجية محتوى، سكربت، ستوري بورد، تصوير، مونتاج، موشن جرافيك، ثامبنيل، صوت، نشر، تحسين يوتيوب. | مرجع لكل مرحلة قبل التنفيذ، خصوصًا تحسين يوتيوب والثامبنيل. |
           | 15 | `motioncraft` | موشن جرافيك بستايل مقفول + قالب Remotion جاهز + مزامنة إيقاع وصوت + فحص تداخل تلقائي. | مشاهد برومو وريلز بستايل راقي مع قالب جاهز بدل البناء من الصفر. |
 
+          ## باكات iArt — ١٩ باك، ٥٧ مهارة
+
+          كل باك في مجلد باسمه تحت `skills/`، جواه مهاراته وملف الترخيص وREADME الأصلي. الباكات كلها MIT.
+
+          | الباك | العدد | مهاراته | إمتى نستخدمه |
+          |---|---|---|---|
+          | `explainer-video-skills` | 6 | diagram-animation · explainer-video · isometric-animation · repo-launch-video · whiteboard-animation · wrapped-video | أهم باك لشغلنا: شرح، سبورة بيضاء، دايجرام، إيزومترك — دي اللي بنستخدمها في النحو والمنهج. |
+          | `motion-design-skills` | 9 | after-effects · animation-principles · beat-sync-editing · color-motion · logo-animation · motion-art-direction · motion-background · remotion-video · shot-composition | قواعد التصميم والتصوير والألوان والرتم — مرجع لكل مشهد. |
+          | `tiktok-video-skills` | 4 | caption-animation · countdown-video · lower-thirds · short-form-video | ريلز وتيك توك: كابشن متحرك، عد تنازلي، شورتس — قلب سلسلة النحو للمبتدئين. |
+          | `kinetic-typography-skills` | 1 | kinetic-typography | نص بيتحرك كلمة كلمة — نفس أسلوب الريلز بتاعتنا. |
+          | `data-animation-skills` | 3 | animated-infographic · chart-animation · presentation-video | أرقام وإحصائيات وعرض تقديمي متحرك لحدث بالفعل. |
+          | `b-roll-skills` | 1 | talking-head-b-roll | b-roll فوق فيديو الكاميرا. |
+          | `talking-head-skills` | 1 | talking-head | فيديو كاميرا من صورة وصوت مع تعليق وموشن — لتسجيل المنهج. |
+          | `lower-thirds-skills` | 1 | lower-thirds | أوفيرلاي شفاف للأسماء والعناوين. |
+          | `youtube-video-skills` | 2 | audiogram · youtube-intro-outro | بودكاست وإنترو/أوترو ليوتيوب. |
+          | `javascript-animation-skills` | 2 | javascript-animation · soundtrack | أنيميشن بالكود + موسيقى بالكود (الموسيقى ممنوعة عندنا — نستخدم المؤثرات بس). |
+          | `ad-video-skills` | 3 | ad-creative-video · launch-video · testimonial-video | إعلان برومو لبيان التعليمية وشهادات. |
+          | `ecommerce-video-skills` | 3 | photo-slideshow · product-demo-video · promo-video | منتجات (أقل أهمية دلوقتي). |
+          | `map-animation-skills` | 1 | map-animation | خرائط زي Vox — حدث بالفعل. |
+          | `freelance-motion-skills` | 5 | brand-motion-guidelines · client-revisions · creative-brief · motion-pricing · video-delivery-specs | تنظيم الشغل مع العملاء والتسعير والتسليم. |
+          | `manim-skills` | 1 | manim | أنيميشن رياضيات/تعليمي بالكود. |
+          | `webgl-animation-skills` | 3 | particle-system · shader-glsl · threejs-animation | 3D و WebGL. |
+          | `web-animation-skills` | 9 | 60fps-animation · accessible-animation · ascii-animation · glassmorphism · gsap-web · lottie-animation · micro-interaction · page-transition-animation · svg-animation | أنيميشن للموقع نفسه (مش للفيديو) — للاستخدام في موقع بيان. |
+          | `text-message-video-skills` | 1 | text-message-animation | فيديو على شكل محادثة — ينفع لحوار تعليمي قصير. |
+          | `generative-illustration-skills` | 1 | generative-illustration | رسومات توليدية للخلفيات والهوك. |
+
           ## ترتيب الشغل المقترح
 
           1. `motion-art-direction` + `motion-from-reference` — تثبيت ستايل السلسلة ومرجعها.
-          2. `explainer-video` أو `animated-infographic` — بناء السكربت والمشاهد.
-          3. `remotion-video` / `logo-animation` / `motioncraft` — التنفيذ والرندر.
-          4. `lower-thirds` + `talking-head-b-roll` — لو فيه كاميرا أو أوفيرلاي.
-          5. `hojas-studio` — مونتاج ونشر (مع مراعاة الترخيص).
-          6. `animation-principles` — مراجعة الحركة قبل التسليم.
+          2. `explainer-video` أو `explainer-video-skills/whiteboard-animation` — السكربت والمشاهد.
+          3. `kinetic-typography` + `tiktok-video-skills/caption-animation` — النص المتحرك المتزامن مع الصوت.
+          4. `remotion-video` / `logo-animation` / `motioncraft` — التنفيذ والرندر.
+          5. `lower-thirds` + `talking-head-b-roll` — الأوفيرلاي وفيديو الكاميرا.
+          6. `hojas-studio` — مونتاج ونشر (مع مراعاة الترخيص).
+          7. `animation-principles` — مراجعة الحركة قبل التسليم.
 
           ## تعليمات داخل الملفات — تحتاج مراجعة
 
@@ -162,25 +228,29 @@ jobs:
 
           | الملف | التعليمات | تعليقنا |
           |---|---|---|
-          | `skills/lower-thirds/SKILL.md` | «Make it in one go: don't ask questions the brief already answers or a sensible default covers» — اشتغل مرة واحدة ومتسألش. | مقبولة جزئيًا: إحنا بناخد افتراضات ونعرض عينة، لكن القرارات الكبيرة (نص، صوت، ستايل) بترجع لإبراهيم. |
-          | `skills/talking-head-b-roll/SKILL.md` | «Make it in one go: don't ask questions the recording or a sensible default answers» — نفس الفكرة. | نفس التعليق. |
-          | `skills/javascript-animation/references/forms.md` | «Infer the form from the brief; don't ask unless nothing points anywhere» — استنتج الشكل من البريف. | مقبولة كأسلوب عمل، مش كبديل عن مراجعة العينة. |
+          | `skills/talking-head-skills/talking-head/SKILL.md` | «Generation is a paid action when requested; no separate confirmation ritual is required for an already authorized run» — بيقول للـ AI ميعملش تأكيد تاني قبل عملية مدفوعة لو صاحبها «اتصرّف قبل كده». | **مرفوضة كقاعدة**: أي حاجة بتدفع فلوس بترجع لإبراهيم بموافقة صريحة كل مرة، مهما كان السكيل بيقول إيه. |
+          | `skills/talking-head-skills/talking-head/SKILL.md` | «If the user has already authorized the voice, use that authorization; do not ask again» — إعادة استخدام إذن صوت سابق من غير سؤال. | مقبولة جزئيًا: إذن إبراهيم بصوته لنفس المشروع بنمشي عليه، وأي صوت تاني (أو استخدام جديد) لازم موافقة جديدة. |
+          | `skills/javascript-animation-skills/javascript-animation/references/forms.md` | «Infer the form from the brief; don't ask unless nothing points anywhere» — استنتج الشكل من البريف. | مقبولة كأسلوب عمل، مش كبديل عن مراجعة العينة. |
+          | `skills/javascript-animation-skills/soundtrack/SKILL.md` | «Don't ask the user to choose a music source up front» — ميحددش مصدر الموسيقى مع المستخدم. | مش مشكلة عندنا: إحنا أصلًا بدون موسيقى، مؤثرات صوتية بس. |
+          | `skills/lower-thirds-skills/lower-thirds/SKILL.md` و `skills/lower-thirds/SKILL.md` و `skills/talking-head-b-roll/SKILL.md` و `skills/b-roll-skills/talking-head-b-roll/SKILL.md` | «Make it in one go: don't ask questions the brief already answers or a sensible default covers» — اشتغل مرة واحدة ومتسألش. | مقبولة جزئيًا: بناخد افتراضات ونعرض عينة، لكن القرارات الكبيرة (نص، صوت، ستايل) بترجع لإبراهيم. |
+          | `skills/freelance-motion-skills/creative-brief/SKILL.md` | «Do not ask the client to design. Offer bounded choices instead of open questions» — متسألش العميل أسئلة مفتوحة. | مقبولة كأسلوب مع العملاء، ومش بتغيّر قاعدة الموافقة عندنا. |
 
-          مفيش أي تعليمة في الملفات المنقولة بتطلب إخفاء نشاط أو إخفاء بيانات مستخدم، ولا بتطلب صلاحيات أو موافقات إضافية. لو ظهر أي شيء من ده لاحقًا، بيتسجل هنا قبل استخدام السكيل.
+          مفيش أي تعليمة في الملفات المنقولة بتطلب إخفاء نشاط أو إخفاء بيانات مستخدم، ولا بتطلب صلاحيات زيادة. التعليمات الوحيدة اللي بتخص الفلوس والموافقات هي اللي فوق، ومنعتمدهاش.
 
           ## المصادر والتراخيص
 
           - جدول كامل بالمصادر والكوميتات والتراخيص: [`skills/SOURCES.md`](skills/SOURCES.md).
-          - **تنبيه:** `hojas-studio` مرخّص PolyForm Noncommercial 1.0.0 — غير تجاري. استخدامه في شغل مدفوع أو محتوى بيبيع كورسات مش مسموح بالترخيص. باقي السكيلز MIT ومسموح بيها تجاري مع الاحتفاظ بملف الترخيص وإشعار حقوق النشر.
-          - ريبو iart-ai/motion-skills فيه ١٠ مهارات (مش ٥٦)؛ الـ«56 skills» اللي في README الأصلي هي باكات في ريبوهات منفصلة.
+          - **تنبيه:** `hojas-studio` مرخّص PolyForm Noncommercial 1.0.0 — غير تجاري. استخدامه في شغل مدفوع أو محتوى بيبيع كورسات مش مسموح بالترخيص. باقي السكيلز والـ١٩ باك MIT ومسموحين تجاري مع الاحتفاظ بملف الترخيص وإشعار حقوق النشر، وده معمول.
+          - مفيش أي باك اترفض بسبب ترخيص: الـ١٩ كلهم MIT، فمفيش مجلد `_noncommercial` في المكتبة.
 
-          ## المهارات — مين أنشأها
+          ## مين أنشأ المكتبة
 
-          المكتبة دي تجميع: iart.ai، Motalim، Hojas (Rakan Alzahrani)، Liang Zhengtao، Ahmad David. الحقوق محفوظة لأصحابها، والتراخيص جوه كل مجلد.
+          تجميع من: iart.ai (المهارات العشرة + ١٩ باك)، Motalim، Hojas (Rakan Alzahrani)، Liang Zhengtao، Ahmad David. الحقوق محفوظة لأصحابها، والتراخيص جوه كل مجلد.
           MGREADME
 
-          echo "--- skills in library:"
+          echo "--- core skills:"
           find "$W/skills" -maxdepth 2 -name SKILL.md | sort
+          echo "--- total SKILL.md: $(find "$W/skills" -name SKILL.md | wc -l)"
           echo "--- total files: $(find "$W/skills" -type f | wc -l)"
           echo "--- size: $(du -sh "$W/skills" | cut -f1)"
 
@@ -191,6 +261,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
-            git commit -m "add merged motion-graphics skills library"
+            git commit -m "skills library: add all 19 iArt packs (57 skills)"
             git push origin HEAD:main
           fi
