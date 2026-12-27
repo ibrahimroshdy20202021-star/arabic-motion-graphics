@@ -41,14 +41,18 @@ jobs:
             [ -f "$W/skills/$name/SKILL.md" ] || { echo "NO SKILL.md in $name"; exit 1; }
           }
 
+          LIC_IART="$S/iart/LICENSE"
           for n in animated-infographic animation-principles chart-animation explainer-video \
                    javascript-animation lower-thirds motion-art-direction remotion-video \
                    repo-launch-video talking-head-b-roll; do
             sk "$S/iart/skills/$n" "$n"
+            cp -a "$LIC_IART" "$W/skills/$n/LICENSE"
           done
 
           sk "$S/starter/.agents/skills/logo-animation" logo-animation
           sk "$S/starter/.agents/skills/motion-from-reference" motion-from-reference
+          cp -a "$S/starter/LICENSE" "$W/skills/logo-animation/LICENSE"
+          cp -a "$S/starter/LICENSE" "$W/skills/motion-from-reference/LICENSE"
           copydir "$S/starter/styles" "$W/skills/motion-from-reference/styles"
           copydir "$S/starter/logo" "$W/skills/logo-animation/logo"
           mkdir -p "$W/skills/logo-animation/gallery"
@@ -57,6 +61,7 @@ jobs:
 
           H="$W/skills/hojas-studio"
           rm -rf "$H"; mkdir -p "$H"
+          cp -a "$S/hojas/LICENSE" "$H/LICENSE"
           for f in SKILL.md AGENT.md README.md README.ar.md CHANGELOG.md VERSION THIRD_PARTY.md \
                    GUIDE.html hs.py app.js i18n.js ext.js hub.html hub-icon.png looks.json \
                    install.sh install.bat; do
@@ -69,9 +74,110 @@ jobs:
 
           rm -rf "$W/skills/awesome-video-creation"
           copydir "$S/awesome/skills" "$W/skills/awesome-video-creation"
+          cp -a "$S/awesome/LICENSE" "$W/skills/awesome-video-creation/LICENSE"
           cp -a "$S/awesome/README.ar.md" "$W/skills/awesome-video-creation/README.ar.md" || true
 
           sk "$S/craft/skills/motioncraft" motioncraft
+          cp -a "$S/craft/LICENSE" "$W/skills/motioncraft/LICENSE"
+
+          cat > "$W/skills/SOURCES.md" <<'EOF'
+          # مصادر المكتبة والتراخيص
+
+          اتجمعت المكتبة دي من خمس ريبوهات عامة + قالبنا. الملفات منقولة زي ما هي من غير أي تعديل في نصها، وملف الترخيص الأصلي موجود جوه مجلد كل سكيل.
+
+          | السكيل | المصدر | الكوميت | الترخيص |
+          |---|---|---|---|
+          | animated-infographic | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | animation-principles | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | chart-animation | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | explainer-video | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | javascript-animation | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | lower-thirds | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | motion-art-direction | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | remotion-video | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | repo-launch-video | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | talking-head-b-roll | https://github.com/iart-ai/motion-skills | eaa73411 | MIT — Copyright (c) 2026 iart.ai |
+          | logo-animation | https://github.com/motalim-ai/motion-starter-kit | 4f71f89e | MIT — Copyright (c) 2026 Motalim (motalim-ai) |
+          | motion-from-reference | https://github.com/motalim-ai/motion-starter-kit | 4f71f89e | MIT — Copyright (c) 2026 Motalim (motalim-ai) |
+          | hojas-studio | https://github.com/rakaga66/hojas-studio | e2d7ab31 | PolyForm Noncommercial 1.0.0 — Copyright (c) 2026 Hojas (Rakan Alzahrani) |
+          | awesome-video-creation | https://github.com/Serennity007/awesome-video-creation | d0e127a8 | MIT — Copyright (c) 2024 Liang Zhengtao |
+          | motioncraft | https://github.com/ahmdd4vd/MotionCraft | 8f487154 | MIT — Copyright (c) 2026 Ahmad David (ahmdd4vd) |
+
+          ## تنبيه ترخيص مهم
+
+          **hojas-studio** مرخّص PolyForm Noncommercial 1.0.0: الاستخدام المسموح غير تجاري (دراسة، تجربة، مشاريع شخصية). تشغيله في شغل مدفوع أو محتوى بيبيع كورسات مش مسموح بالترخيص ده. باقي السكيلز MIT: مسموح تجاري بشرط الاحتفاظ بإشعار حقوق النشر وملف الترخيص.
+
+          ملف `hojas-studio/LICENSES/` فيه تراخيص المكتبات اللي المحرّك بيستخدمها، و`THIRD_PARTY.md` فيه تفاصيلها.
+          EOF
+
+          if [ -f "$W/README.md" ] && [ ! -f "$W/README-template.md" ]; then cp "$W/README.md" "$W/README-template.md"; fi
+          cat > "$W/README.md" <<'MGREADME'
+          # مكتبة الموشن جرافيك — أفق البيان / حدث بالفعل
+
+          الريبو ده فيه حاجتين:
+
+          1. **القالب العربي العمودي** اللي بنشتغل بيه: `SKILL.md` في الجذر، والمشروع في `template/`، والسكربتات في `scripts/`. شرحه الكامل في [README-template.md](README-template.md).
+          2. **مكتبة `skills/`**: 15 سكيل موشن جرافيك مجمّعة من خمسة ريبوهات عامة، كل سكيل في مجلد باسمه وفيه `SKILL.md` وملفاته المساعدة (برومبتات، أمثلة، كود، ستايلات). نصوص السكيلز منقولة زي ما هي من غير تعديل، وملف الترخيص الأصلي جوه كل مجلد.
+
+          ## إزاي نستخدم المكتبة
+
+          - ابدأ من `SKILL.md` جوه مجلد السكيل، والملفات اللي بيشير ليها في `references/` أو `scripts/` أو `styles/` جوه نفس المجلد.
+          - المسارات اللي مكتوبة جوه نص السكيل الأصلي بتتكلم عن **مجلد السكيل نفسه**، مش عن جذر الريبو (نقلنا المكتبات جوه مجلدات السكيلز).
+          - السكيلز مكتوبة بالإنجليزي (ما عدا logo-animation و motion-from-reference و hojas-studio) — الشغل والملاحظات بتاعتنا بالعربي زي ما هي.
+
+          ## المهارات — كل سكيل بيعمل إيه وإمتى نستخدمه
+
+          النجمة ★ على الأقرب لشغلنا.
+
+          | # | السكيل | بيعمل إيه | إمتى نستخدمه في شغلنا |
+          |---|---|---|---|
+          | 1 | ★ `animated-infographic` | إنفوجرافيك متحرك: تخطيط أيقونات وأرقام وإحصائيات، ظهور متسلسل، عدادات أرقام، خطوط ربط. | بوستات وريلز فيها أرقام ومقارنات (إحصائيات لغوية، أعداد)، وشاشات شرح جوه حدث بالفعل. |
+          | 2 | ★ `explainer-video` | سكربت ← ستوري بورد ← بناء مشاهد ← تعليق صوتي وكابشن متزامن ← مونتاج ولمسة أخيرة لفيديو ٣٠–٩٠ ثانية. | أي درس أو فكرة عايزينها فيديو شرح قصير: النحو للمبتدئين، النحو المبسط، مقدمة سلسلة. |
+          | 3 | ★ `animation-principles` | قواعد الحركة نفسها: الإيزينج، التوقيت، الـ overshoot، الـ stagger، إيقاع الحركة. | مرجع لكل مشهد قبل التسليم، عشان الحركة تبان طبيعية مش رخيصة. |
+          | 4 | ★ `motion-art-direction` | الإدارة الفنية: لغة الحركة، الطاقة والرتم، ترتيب الأهمية، الامتناع عن الزيادة، الاتساق بين المشاهد. | أول خطوة في أي سلسلة جديدة: تثبيت ستايل السلسلة قبل التنفيذ. |
+          | 5 | ★ `remotion-video` | بناء فيديو برمجي بـ React/Remotion (useCurrentFrame, interpolate, spring) ورندره MP4. | ده نفس محرك قالبنا؛ لأي مشهد محتاج كود مخصص أو رندر دفعي. |
+          | 6 | `chart-animation` | فيديو بيانات: bar chart race، تحويل CSV لأرقام متحركة، عدادات، ترتيب متغير مع الوقت. | مقارنات وأرقام في حدث بالفعل (إحصائيات، ترتيب، تطور زمني). |
+          | 7 | `javascript-animation` | فيديو كل فريم فيه مرسوم بالكود على canvas، بدون أي أصول صور، ويطلّع MP4. | المشاهد المرسومة (كشكول/دودل/خط)، وأنيميشن خفيف من غير مكتبات. |
+          | 8 | `lower-thirds` | أشرطة أسماء وأوفيرلاي بث (name straps، corner bugs، عناوين) بخلفية شفافة WebM/ProRes. | اسم المتحدث أو عنوان الدرس فوق فيديو الكاميرا، أوفيرلاي حدث بالفعل. |
+          | 9 | `talking-head-b-roll` | يفرّغ كلام المتحدث بتوقيت الكلمة، ويقرر لكل جملة: المتحدث ظاهر ولا موشن جرافيك فوقه، ويرندر الفيديو. | فيديوهات إبراهيم بالكاميرا (تسجيل منهج قطر): يحوّل الكلام لموشن متزامن. |
+          | 10 | `repo-launch-video` | فيديو إطلاق/عرض لمشروع برمجي من الريبو نفسه، ١٥–٣٠ ثانية + GIF. | استخدامه محدود عندنا؛ ينفع لو أعلنا القالب أو المكتبة. |
+          | 11 | `logo-animation` | تحريك لوجو في Remotion بـ ١٧ ستايل (خط بيترسم، هاند رايتنغ، تركيب، ماسك، نيون، جليتش…) مع مؤثرات صوتية وخلفية شفافة، ومعاه معرض الستايلات. | إنترو وبرومو: تحريك لوجو أفق البيان وحدث بالفعل، وستايل مختلف لكل سلسلة. |
+          | 12 | `motion-from-reference` | يبني فيديو جديد بستايل فيديو مرجعي، من مكتبة ستايلات جوه السكيل (chalkboard, doodle, whiteboard, stickman, isometric, fake3d, infographic, map-journey, plotter, product) مع سكربتات مزامنة صوت وتأثيرات. | ده اللي بينقل الشكل بين الستايلات اللي إبراهيم بيطلبها (سبورة، كشكول، دودل) — مرجع لكل سلسلة جديدة. |
+          | 13 | `hojas-studio` | سكل مونتاج كامل بالكود: قص، تفريغ، كابشن عربي، مشاهد، تايم لاين في المتصفح، هوية محفوظة لكل شخص، لقطات قصيرة من الحلقات الطويلة، فحص قبل النشر. | مونتاج الحلقات الطويلة والريلز والبوكاست — بس **الترخيص غير تجاري** (شوف تحت). |
+          | 14 | `awesome-video-creation` | بلاي بوك مكتوب في ١٥ دليل: استراتيجية محتوى، سكربت، ستوري بورد، تصوير، مونتاج، موشن جرافيك، ثامبنيل، صوت، نشر، تحسين يوتيوب. | مرجع لكل مرحلة قبل التنفيذ، خصوصًا تحسين يوتيوب والثامبنيل. |
+          | 15 | `motioncraft` | موشن جرافيك بستايل مقفول + قالب Remotion جاهز + مزامنة إيقاع وصوت + فحص تداخل تلقائي. | مشاهد برومو وريلز بستايل راقي مع قالب جاهز بدل البناء من الصفر. |
+
+          ## ترتيب الشغل المقترح
+
+          1. `motion-art-direction` + `motion-from-reference` — تثبيت ستايل السلسلة ومرجعها.
+          2. `explainer-video` أو `animated-infographic` — بناء السكربت والمشاهد.
+          3. `remotion-video` / `logo-animation` / `motioncraft` — التنفيذ والرندر.
+          4. `lower-thirds` + `talking-head-b-roll` — لو فيه كاميرا أو أوفيرلاي.
+          5. `hojas-studio` — مونتاج ونشر (مع مراعاة الترخيص).
+          6. `animation-principles` — مراجعة الحركة قبل التسليم.
+
+          ## تعليمات داخل الملفات — تحتاج مراجعة
+
+          دي تعليمات موجّهة للـ AI جوه نصوص السكيلز المنقولة (محتوى خارجي، مش قواعد شغل عندنا). سيبنها في مكانها لأننا ناقلين النص زي ما هو، وبنراجعها قبل ما نشتغل بيها:
+
+          | الملف | التعليمات | تعليقنا |
+          |---|---|---|
+          | `skills/lower-thirds/SKILL.md` | «Make it in one go: don't ask questions the brief already answers or a sensible default covers» — اشتغل مرة واحدة ومتسألش. | مقبولة جزئيًا: إحنا بناخد افتراضات ونعرض عينة، لكن القرارات الكبيرة (نص، صوت، ستايل) بترجع لإبراهيم. |
+          | `skills/talking-head-b-roll/SKILL.md` | «Make it in one go: don't ask questions the recording or a sensible default answers» — نفس الفكرة. | نفس التعليق. |
+          | `skills/javascript-animation/references/forms.md` | «Infer the form from the brief; don't ask unless nothing points anywhere» — استنتج الشكل من البريف. | مقبولة كأسلوب عمل، مش كبديل عن مراجعة العينة. |
+
+          مفيش أي تعليمة في الملفات المنقولة بتطلب إخفاء نشاط أو إخفاء بيانات مستخدم، ولا بتطلب صلاحيات أو موافقات إضافية. لو ظهر أي شيء من ده لاحقًا، بيتسجل هنا قبل استخدام السكيل.
+
+          ## المصادر والتراخيص
+
+          - جدول كامل بالمصادر والكوميتات والتراخيص: [`skills/SOURCES.md`](skills/SOURCES.md).
+          - **تنبيه:** `hojas-studio` مرخّص PolyForm Noncommercial 1.0.0 — غير تجاري. استخدامه في شغل مدفوع أو محتوى بيبيع كورسات مش مسموح بالترخيص. باقي السكيلز MIT ومسموح بيها تجاري مع الاحتفاظ بملف الترخيص وإشعار حقوق النشر.
+          - ريبو iart-ai/motion-skills فيه ١٠ مهارات (مش ٥٦)؛ الـ«56 skills» اللي في README الأصلي هي باكات في ريبوهات منفصلة.
+
+          ## المهارات — مين أنشأها
+
+          المكتبة دي تجميع: iart.ai، Motalim، Hojas (Rakan Alzahrani)، Liang Zhengtao، Ahmad David. الحقوق محفوظة لأصحابها، والتراخيص جوه كل مجلد.
+          MGREADME
 
           echo "--- skills in library:"
           find "$W/skills" -maxdepth 2 -name SKILL.md | sort
