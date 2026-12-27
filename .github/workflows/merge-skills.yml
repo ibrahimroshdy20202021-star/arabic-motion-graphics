@@ -1,0 +1,90 @@
+name: merge-motion-skills
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/merge-skills.yml
+permissions:
+  contents: write
+concurrency:
+  group: merge-motion-skills
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the merged skills library
+        run: |
+          set -euo pipefail
+          W="$GITHUB_WORKSPACE"
+          S=/tmp/src
+          mkdir -p "$S" "$W/skills"
+
+          clone() { rm -rf "$S/$2"; git clone --quiet --depth 1 "https://github.com/$1.git" "$S/$2"; }
+          clone iart-ai/motion-skills iart
+          clone motalim-ai/motion-starter-kit starter
+          clone rakaga66/hojas-studio hojas
+          clone Serennity007/awesome-video-creation awesome
+          clone ahmdd4vd/MotionCraft craft
+
+          copydir() {
+            local src="$1" dest="$2"; shift 2
+            [ -d "$src" ] || { echo "MISSING SOURCE DIR: $src"; exit 1; }
+            mkdir -p "$dest"
+            tar -cf - -C "$src" --exclude='.git' "$@" . | tar -xf - -C "$dest"
+          }
+          sk() {
+            local src="$1" name="$2"
+            rm -rf "$W/skills/$name"
+            copydir "$src" "$W/skills/$name"
+            [ -f "$W/skills/$name/SKILL.md" ] || { echo "NO SKILL.md in $name"; exit 1; }
+          }
+
+          for n in animated-infographic animation-principles chart-animation explainer-video \
+                   javascript-animation lower-thirds motion-art-direction remotion-video \
+                   repo-launch-video talking-head-b-roll; do
+            sk "$S/iart/skills/$n" "$n"
+          done
+
+          sk "$S/starter/.agents/skills/logo-animation" logo-animation
+          sk "$S/starter/.agents/skills/motion-from-reference" motion-from-reference
+          copydir "$S/starter/styles" "$W/skills/motion-from-reference/styles"
+          copydir "$S/starter/logo" "$W/skills/logo-animation/logo"
+          mkdir -p "$W/skills/logo-animation/gallery"
+          copydir "$S/starter/gallery/logo" "$W/skills/logo-animation/gallery/logo"
+          cp -a "$S/starter/PROMPT.md" "$W/skills/motion-from-reference/PROMPT.md"
+
+          H="$W/skills/hojas-studio"
+          rm -rf "$H"; mkdir -p "$H"
+          for f in SKILL.md AGENT.md README.md README.ar.md CHANGELOG.md VERSION THIRD_PARTY.md \
+                   GUIDE.html hs.py app.js i18n.js ext.js hub.html hub-icon.png looks.json \
+                   install.sh install.bat; do
+            if [ -e "$S/hojas/$f" ]; then cp -a "$S/hojas/$f" "$H/$f"; fi
+          done
+          for d in engine bin brand hooks LICENSES site skills; do
+            if [ -d "$S/hojas/$d" ]; then copydir "$S/hojas/$d" "$H/$d"; fi
+          done
+          copydir "$S/hojas/docs" "$H/docs" --exclude='*.mp4' --exclude='*.gif'
+
+          rm -rf "$W/skills/awesome-video-creation"
+          copydir "$S/awesome/skills" "$W/skills/awesome-video-creation"
+          cp -a "$S/awesome/README.ar.md" "$W/skills/awesome-video-creation/README.ar.md" || true
+
+          sk "$S/craft/skills/motioncraft" motioncraft
+
+          echo "--- skills in library:"
+          find "$W/skills" -maxdepth 2 -name SKILL.md | sort
+          echo "--- total files: $(find "$W/skills" -type f | wc -l)"
+          echo "--- size: $(du -sh "$W/skills" | cut -f1)"
+
+          cd "$W"
+          git config user.name "instinct-merge-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "add merged motion-graphics skills library"
+            git push origin HEAD:main
+          fi
